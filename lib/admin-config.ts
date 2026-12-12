@@ -105,6 +105,8 @@ export const RESOURCES: Record<string, Resource> = {
       { name: "demo_url", label: "Lien démo", type: "url", help: "Laissez vide s'il n'y a pas de démo en ligne." },
       { name: "cover_path", label: "Image de couverture", type: "image", folder: "projects", accept: "image" },
       { name: "images", label: "Captures d'écran / images", type: "images", folder: "projects", accept: "image" },
+      { name: "video_path", label: "Vidéo (fichier MP4 / WebM, 50 Mo max.)", type: "file", folder: "projects", accept: "video", help: "Pour une vidéo plus lourde, mettez-la sur YouTube (non répertoriée) et collez le lien ci-dessous." },
+      { name: "video_url", label: "Vidéo (lien YouTube ou Vimeo)", type: "url", help: "Ex. https://www.youtube.com/watch?v=… (affichée dans la page du projet)." },
     ],
   },
   experiences: {

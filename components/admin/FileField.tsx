@@ -1,8 +1,8 @@
 "use client";
-import { FileText, Loader2, Trash2, Upload } from "lucide-react";
+import { FileText, Film, Loader2, Trash2, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { storageUrl, DEFAULT_PHOTO, DEFAULT_CV } from "@/lib/env";
-import { MIME_BY_ACCEPT, type Accept, type UploadFolder } from "@/lib/files";
+import { maxBytesFor, MIME_BY_ACCEPT, type Accept, type UploadFolder } from "@/lib/files";
 import { uploadFile } from "@/lib/upload-client";
 
 /** Single or multiple file input backed by Supabase Storage. `value` holds storage paths. */
@@ -44,11 +44,12 @@ export function FileField({
   const show = (p: string) => {
     const url = storageUrl(p);
     const isPdf = p.toLowerCase().endsWith(".pdf");
+    const isVideo = /\.(mp4|webm)$/i.test(p);
     return (
       <li key={p} className="glass flex items-center gap-3 rounded-xl p-2 pr-3">
-        {isPdf ? (
+        {isPdf || isVideo ? (
           <span className="grid h-14 w-14 shrink-0 place-items-center rounded-lg bg-surface">
-            <FileText size={22} className="text-accent" />
+            {isVideo ? <Film size={22} className="text-accent" /> : <FileText size={22} className="text-accent" />}
           </span>
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
@@ -83,7 +84,7 @@ export function FileField({
         {busy ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
         {busy ? "Envoi…" : value.length && !multiple ? "Remplacer" : multiple ? "Ajouter des fichiers" : "Choisir un fichier"}
       </button>
-      <p className="text-[0.7rem] text-muted">{accept === "pdf" ? "PDF" : accept === "image" ? "JPEG, PNG, WebP, AVIF" : "JPEG, PNG, WebP, AVIF ou PDF"} · 10 Mo max.</p>
+      <p className="text-[0.7rem] text-muted">{accept === "pdf" ? "PDF" : accept === "video" ? "MP4 ou WebM" : accept === "image" ? "JPEG, PNG, WebP, AVIF" : "JPEG, PNG, WebP, AVIF ou PDF"} · {maxBytesFor(accept) / 1048576} Mo max.</p>
       {error && (
         <p role="alert" className="text-xs text-red-300">
           {error}

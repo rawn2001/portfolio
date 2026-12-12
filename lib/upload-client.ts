@@ -2,7 +2,7 @@
 import { finalizeUpload } from "@/app/(admin)/admin/actions";
 import { createBrowser } from "@/lib/supabase/browser";
 import { STORAGE_BUCKET } from "@/lib/env";
-import { MAX_UPLOAD_BYTES, MIME_BY_ACCEPT, safeFileName, sniffMime, type Accept, type UploadFolder } from "@/lib/files";
+import { maxBytesFor, MIME_BY_ACCEPT, safeFileName, sniffMime, type Accept, type UploadFolder } from "@/lib/files";
 
 /**
  * Uploads straight from the browser to Supabase Storage (so the 4.5 MB serverless body limit never applies).
@@ -10,7 +10,7 @@ import { MAX_UPLOAD_BYTES, MIME_BY_ACCEPT, safeFileName, sniffMime, type Accept,
  * 3) RLS: only the admin can write, 4) the server re-checks the real file type and deletes it if it does not match.
  */
 export async function uploadFile(file: File, folder: UploadFolder, accept: Accept): Promise<string> {
-  if (file.size > MAX_UPLOAD_BYTES) throw new Error("Fichier trop lourd (10 Mo maximum).");
+  if (file.size > maxBytesFor(accept)) throw new Error(`Fichier trop lourd (${maxBytesFor(accept) / 1048576} Mo maximum).`);
   const allowed = MIME_BY_ACCEPT[accept];
   if (!allowed.includes(file.type)) throw new Error("Type de fichier non autorisé.");
   const head = new Uint8Array(await file.slice(0, 32).arrayBuffer());

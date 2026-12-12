@@ -206,6 +206,8 @@ create table if not exists public.projects (
   technologies    text[] not null default '{}',
   github_url      text check (github_url ~* '^https?://'),
   demo_url        text check (demo_url ~* '^https?://'),
+  video_url       text check (video_url ~* '^https?://'),
+  video_path      text check (char_length(video_path) <= 300),
   cover_path      text check (char_length(cover_path) <= 300),
   images          text[] not null default '{}',
   sort_order      int not null default 0,
@@ -213,6 +215,9 @@ create table if not exists public.projects (
   created_at      timestamptz not null default now(),
   updated_at      timestamptz not null default now()
 );
+-- (upgrade of an existing database) video columns
+alter table public.projects add column if not exists video_url  text check (video_url ~* '^https?://');
+alter table public.projects add column if not exists video_path text check (char_length(video_path) <= 300);
 create index if not exists projects_order_idx on public.projects (sort_order);
 
 -- ---------- contact messages ---------------------------------------------------------
@@ -304,6 +309,14 @@ create policy "admin update messages" on public.messages for update to authentic
   using (public.is_admin()) with check (public.is_admin());
 create policy "admin delete messages" on public.messages for delete to authenticated using (public.is_admin());
 
+-- Explicit privileges (newer Supabase projects no longer grant them automatically to the API roles).
+-- RLS above still decides which rows are visible / writable.
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant select on all tables in schema public to anon;
+grant usage, select on all sequences in schema public to authenticated, service_role;
+
 -- Defence in depth: remove default table privileges the API roles should never have.
 revoke all on public.messages, public.admin_users from anon;
 revoke insert, update, delete, truncate on
@@ -313,10 +326,11 @@ revoke truncate on public.messages, public.admin_users from authenticated;
 
 -- ---------- Storage -------------------------------------------------------------------------------
 -- One public bucket (files are meant to be seen by visitors: photo, CV, project images).
--- Limits are enforced by Supabase itself: 10 MB max, images + PDF only (no SVG: avoids script injection).
+-- Limits are enforced by Supabase itself: 50 MB max (Free plan ceiling; images/PDF are limited to 10 MB by the app),
+-- images + PDF + MP4/WebM only (no SVG: avoids script injection).
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('portfolio', 'portfolio', true, 10485760,
-        array['image/jpeg','image/png','image/webp','image/avif','application/pdf'])
+values ('portfolio', 'portfolio', true, 52428800,
+        array['image/jpeg','image/png','image/webp','image/avif','application/pdf','video/mp4','video/webm'])
 on conflict (id) do update
   set public = excluded.public,
       file_size_limit = excluded.file_size_limit,

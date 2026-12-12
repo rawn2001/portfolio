@@ -12,12 +12,13 @@ export default async function MediaPage() {
   const used = new Set<string>();
   const [profile, projects, certs] = await Promise.all([
     supabase.from("profile").select("photo_path,cv_path").eq("id", 1).maybeSingle(),
-    supabase.from("projects").select("cover_path,images"),
+    supabase.from("projects").select("cover_path,images,video_path"),
     supabase.from("certifications").select("file_path"),
   ]);
   [profile.data?.photo_path, profile.data?.cv_path].forEach((p) => p && used.add(p));
   projects.data?.forEach((p) => {
     if (p.cover_path) used.add(p.cover_path);
+    if (p.video_path) used.add(p.video_path);
     (p.images ?? []).forEach((i: string) => used.add(i));
   });
   certs.data?.forEach((c) => c.file_path && used.add(c.file_path));

@@ -6,7 +6,7 @@ import { getAdmin, requireAdmin } from "@/lib/admin-auth";
 import { ALL_RESOURCES, type Resource } from "@/lib/admin-config";
 import { buildRow, filePaths } from "@/lib/admin-validate";
 import { isSupabaseConfigured, storageUrl, STORAGE_BUCKET } from "@/lib/env";
-import { sniffMime, STORAGE_PATH_RE } from "@/lib/files";
+import { MIME_BY_ACCEPT, sniffMime, STORAGE_PATH_RE, type Accept } from "@/lib/files";
 import { sendContactNotification } from "@/lib/email";
 import { createServer } from "@/lib/supabase/server";
 
@@ -146,7 +146,7 @@ export async function moveRecord(resourceKey: string, pk: string | number, dir: 
 
 // ------------------------------------------------------------------ files
 /** Called by the browser right after an upload: re-checks the REAL file type server-side, deletes it if it is not allowed. */
-export async function finalizeUpload(path: string, accept: "image" | "pdf" | "image-pdf"): Promise<ActionResult> {
+export async function finalizeUpload(path: string, accept: Accept): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
   if (!STORAGE_PATH_RE.test(path)) return { ok: false, error: "Chemin invalide" };
   const url = storageUrl(path);
@@ -155,7 +155,7 @@ export async function finalizeUpload(path: string, accept: "image" | "pdf" | "im
     const r = await fetch(url, { headers: { Range: "bytes=0-31" }, cache: "no-store" });
     const buf = new Uint8Array(await r.arrayBuffer());
     const real = sniffMime(buf);
-    const allowed = accept === "image" ? ["image/jpeg", "image/png", "image/webp", "image/avif"] : accept === "pdf" ? ["application/pdf"] : ["image/jpeg", "image/png", "image/webp", "image/avif", "application/pdf"];
+    const allowed = MIME_BY_ACCEPT[accept] ?? [];
     if (!real || !allowed.includes(real)) {
       await supabase.storage.from(STORAGE_BUCKET).remove([path]);
       return { ok: false, error: "Le contenu du fichier ne correspond pas à un type autorisé : fichier supprimé." };

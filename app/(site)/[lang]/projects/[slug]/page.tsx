@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, ExternalLink, Lightbulb, Target, UserRound } fro
 import { GithubIcon } from "@/components/site/BrandIcons";
 import { Reveal } from "@/components/site/Reveal";
 import { ProjectArt } from "@/components/site/ProjectArt";
+import { ProjectVideo } from "@/components/site/ProjectVideo";
 import { getContent } from "@/lib/content";
 import { dict } from "@/lib/i18n";
 import { t, tl } from "@/lib/localize";
@@ -85,6 +86,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ lang: 
             )}
           </div>
         </Reveal>
+
+        <ProjectVideo lang={lang} fileUrl={storageUrl(p.video_path)} linkUrl={p.video_url ?? null} poster={cover} />
 
         <div className="mt-14 grid gap-12 lg:grid-cols-[1.6fr_1fr]">
           <div className="space-y-8">

@@ -172,6 +172,8 @@ export interface Project {
   technologies: string[];
   github_url: string | null;
   demo_url: string | null;
+  video_url?: string | null;
+  video_path?: string | null;
   cover_path: string | null;
   images: string[];
   sort_order: number;

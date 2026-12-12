@@ -83,7 +83,7 @@ export function MediaManager({ files }: { files: MediaFile[] }) {
                   {list.map((f) => (
                     <li key={f.path} className="glass overflow-hidden rounded-2xl">
                       <a href={storageUrl(f.path) ?? "#"} target="_blank" rel="noopener noreferrer" className="block aspect-[4/3] bg-surface">
-                        {f.name.toLowerCase().endsWith(".pdf") ? (
+                        {/\.(pdf|mp4|webm)$/i.test(f.name) ? (
                           <span className="grid h-full place-items-center">
                             <FileText size={36} className="text-accent" />
                           </span>
